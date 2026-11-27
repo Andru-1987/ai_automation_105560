@@ -1,0 +1,108 @@
+{
+  "name": "Bloque 3 - Mi primer flujo con error controlado",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c3a1b2d4-0001-4000-8000-000000000001",
+              "name": "cliente_id",
+              "value": "CLI-9942",
+              "type": "string"
+            },
+            {
+              "id": "c3a1b2d4-0002-4000-8000-000000000002",
+              "name": "estado_procesamiento",
+              "value": "pendiente",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Edit Fields (Set)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c3a1b2d4-0003-4000-8000-000000000003",
+              "name": "cliente_id_normalizado",
+              "value": "={{ $json.cliente_ID.toLowerCase() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "name": "Edit Fields - Error Controlado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [690, 300],
+      "notes": "ERROR: cliente_ID no existe. SOLUCION: usar cliente_id",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "content": "## Error controlado\n\n**Expresion con error:**\n`{{ $json.cliente_ID.toLowerCase() }}`\n\n**Que pasa:** el nodo falla con *Cannot read properties of undefined*, porque la llave `cliente_ID` no existe en el JSON de entrada.\n\n**Solucion:**\n`{{ $json.cliente_id.toLowerCase() }}`\n\nLas llaves JSON distinguen mayusculas y minusculas.",
+        "height": 300,
+        "width": 340,
+        "color": 3
+      },
+      "name": "Nota - Error y Solucion",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [600, 420]
+    },
+    {
+      "parameters": {
+        "content": "## Flujo base\n\n1. Manual Trigger inicia la prueba.\n2. Edit Fields crea `cliente_id` y `estado_procesamiento`.\n3. Revisar la pestana **JSON** del panel de salida.",
+        "height": 220,
+        "width": 340,
+        "color": 4
+      },
+      "name": "Nota - Flujo Base",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [200, 420]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields (Set)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields (Set)": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields - Error Controlado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}
