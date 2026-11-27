@@ -1,1 +1,3 @@
-local-tools/.env
+.env
+.atl
+.claude
