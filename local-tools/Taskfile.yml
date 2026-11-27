@@ -1,0 +1,54 @@
+version: "3"
+
+dotenv: [".env"]
+
+vars:
+  COMPOSE: docker compose -f docker-compose.yaml
+
+tasks:
+  default:
+    desc: List tasks
+    cmds:
+      - task --list
+    silent: true
+
+  up:
+    desc: Start stack in background
+    cmds:
+      - "{{.COMPOSE}} up -d"
+
+  down:
+    desc: Stop and remove containers (keep volumes)
+    cmds:
+      - "{{.COMPOSE}} down"
+
+  restart:
+    desc: Restart all services
+    cmds:
+      - "{{.COMPOSE}} restart"
+
+  ps:
+    desc: Show service status
+    cmds:
+      - "{{.COMPOSE}} ps"
+
+  logs:
+    desc: "Follow logs. Optional service: task logs -- n8n"
+    cmds:
+      - "{{.COMPOSE}} logs -f {{.CLI_ARGS}}"
+
+  pull:
+    desc: Pull latest images
+    cmds:
+      - "{{.COMPOSE}} pull"
+
+  config:
+    desc: Validate and render compose file
+    cmds:
+      - "{{.COMPOSE}} config"
+
+  clean:
+    desc: Stop stack and DELETE volumes (n8n data lost)
+    prompt: This deletes all volumes, including n8n_data. Continue?
+    cmds:
+      - "{{.COMPOSE}} down -v"

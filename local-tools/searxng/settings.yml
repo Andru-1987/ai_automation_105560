@@ -1,0 +1,12 @@
+use_default_settings: true
+
+server:
+  # Overridden by the SEARXNG_SECRET env var
+  secret_key: "change-me"
+  limiter: false   # internal-only service, no bot protection needed
+  image_proxy: false
+
+search:
+  formats:
+    - html
+    - json   # required for n8n / API access
