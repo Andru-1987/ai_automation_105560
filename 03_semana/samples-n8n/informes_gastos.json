@@ -1,0 +1,1722 @@
+{
+  "name": "Clase 3 n8n",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "768af269-3f4e-46f6-b07e-510e4e99b7ac",
+              "leftValue": "={{ $json.Presupuesto }}",
+              "rightValue": 1000000,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        240,
+        0
+      ],
+      "id": "17ec2164-9f1e-4fcd-b9a6-8640f01f4d87",
+      "name": "monto < 1.000.000"
+    },
+    {
+      "parameters": {
+        "formTitle": "Informe de Gastos",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre completo",
+              "placeholder": "Juan Perez",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Área",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Presupuesto",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Detalle",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "bf3c4cee-9c04-4b11-a873-b263cc988dbe",
+      "name": "Form informe de gastos",
+      "webhookId": "3bba36d4-c59e-4a82-a587-afeb372cfd25"
+    },
+    {
+      "parameters": {
+        "sendTo": "salkinsantiago@gmail.com",
+        "subject": "[ Pedido a autorizar ]  n8n",
+        "message": "=Un usuario hizo un pedido fuera de lo esperado.... \n\nEmpleado:{{ $json['Nombre completo'] }}\narea: {{ $json['Área'] }}\nmonto: {{ $json.Presupuesto }}\ndetalle: {{ $json.Detalle }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        864,
+        192
+      ],
+      "id": "edf149f1-a3e8-47ae-a060-bbe5fb32e775",
+      "name": "PENDIENTE: enviar mail de escalamiento",
+      "webhookId": "5ea5f092-0576-40f5-8bcb-7fcdcf357091",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZycXr3HBs1afR0UC",
+          "name": "Cliente Tienda de mascotas"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Form informe de gastos').item.json['Área'] }}",
+                    "rightValue": "RRHH",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c862dfcf-d68d-4344-9905-fe5e8d3a0fe1"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "RR HH"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "4f4a6bd6-da20-4d6a-8aff-d2f8aee82b63",
+                    "leftValue": "={{ $('Form informe de gastos').item.json['Área'] }}",
+                    "rightValue": "VENTAS",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ventas"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "63c82fc1-ca5d-481e-a606-18c7d0b21301",
+                    "leftValue": "={{ $('Form informe de gastos').item.json['Área'] }}",
+                    "rightValue": "Clientes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Clientes"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        496,
+        -128
+      ],
+      "id": "2ac4dab9-5a49-4906-87e8-fb86d722d055",
+      "name": "Triage por áreas"
+    },
+    {
+      "parameters": {
+        "content": "## Desiciones/Routers",
+        "height": 608,
+        "width": 544,
+        "color": "#293741"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        176,
+        -224
+      ],
+      "id": "5ea07921-0a48-4eee-8ed5-2bb04addf906",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Trigger",
+        "height": 496,
+        "width": 198,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -208
+      ],
+      "id": "8b3cc292-3de1-466a-a16f-f5bf8de6ea04",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        848,
+        -384
+      ],
+      "id": "1430304e-afab-4052-9bff-6f8d9b4957f0",
+      "name": "Mail a Insumos RRHH",
+      "webhookId": "09c45845-7556-445d-901d-13c9dca47dea",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZycXr3HBs1afR0UC",
+          "name": "Cliente Tienda de mascotas"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        864,
+        -192
+      ],
+      "id": "9cd20117-ad6d-486f-bf40-909859414a49",
+      "name": "Notif a insumos para Ventas",
+      "webhookId": "1297fb53-f695-4d23-b3b5-da9e945ee1e8",
+      "credentials": {
+        "telegramApi": {
+          "id": "YkcYoc1CU4VUgcVh",
+          "name": "Hoteles"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        864,
+        0
+      ],
+      "id": "463a7458-157b-487e-a560-858174ef49a9",
+      "name": "Mail a Clientes",
+      "webhookId": "e1e447f7-04a8-47d9-ad88-22545f320932",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZycXr3HBs1afR0UC",
+          "name": "Cliente Tienda de mascotas"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1ec5ac0-4ebd-4653-b5eb-b3c1e969c893",
+              "name": "empleado",
+              "value": "={{ $('Form informe de gastos').item.json['Nombre completo'] }}",
+              "type": "string"
+            },
+            {
+              "id": "2e037a19-4ccc-454f-90e8-41bb8bc3d0d5",
+              "name": "dpto",
+              "value": "={{ $('Form informe de gastos').item.json['Área'].toUpperCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "9ee43368-79d0-4528-be89-645150a4a8f9",
+              "name": "monto",
+              "value": "=$ {{ $('Form informe de gastos').item.json.Presupuesto }} ARS",
+              "type": "string"
+            },
+            {
+              "id": "e7d1681c-6a51-45c6-a0ce-9f5a8d81f0e6",
+              "name": "canal",
+              "value": "formulario-n8n",
+              "type": "string"
+            },
+            {
+              "id": "14ff63bd-3e68-4c53-9366-a5193f104a18",
+              "name": "detalle",
+              "value": "={{ $('Form informe de gastos').item.json.Detalle || \"Sin especificar\" }}",
+              "type": "string"
+            },
+            {
+              "id": "9508fed6-f582-4458-a11b-14c35dfebaa6",
+              "name": "fecha-ISO8601",
+              "value": "={{ $now }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1312,
+        -176
+      ],
+      "id": "9afedd70-7e76-4185-b19a-e0dad85ab27e",
+      "name": "Normalizar datos"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1MvldbSxb1WG28MA68MjIkX-qLlnJkq8Es8qoO4liqYE/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MvldbSxb1WG28MA68MjIkX-qLlnJkq8Es8qoO4liqYE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "empleado": "={{ $json.empleado }}",
+            "fecha": "={{ $json['fecha-ISO8601'] }}",
+            "canal": "={{ $json.canal }}",
+            "departamento": "={{ $json.dpto }}",
+            "importe": "={{ $json.monto }}",
+            "detalle": "={{ $json.detalle }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "empleado",
+              "displayName": "empleado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "importe",
+              "displayName": "importe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "departamento",
+              "displayName": "departamento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detalle",
+              "displayName": "detalle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1584,
+        -176
+      ],
+      "id": "152fe62c-bc24-4643-a1da-f6d0ed184406",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "C4C6j2oOLau6v5Px",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Nodos de Control de Flujo\n\nif\nswitch\nedit-fields\nfilter\naggregate\nwait\nsplit out\nmerge\nbucles/loops\n\n",
+        "height": 1200,
+        "width": 2304,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2544,
+        -464
+      ],
+      "typeVersion": 1,
+      "id": "df53784a-d6ca-4dee-83e8-a583cdb3f3aa",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"canal\": \"web\",\n  \"solicitudes\": [\n    {\n      \"id\": \"SOL-001\",\n      \"nombre\": \"Martín\",\n      \"email\": \"martin@example.com\",\n      \"categoria\": \"ventas\",\n      \"mensaje\": \"Necesito un presupuesto\"\n    },\n    {\n      \"id\": \"SOL-002\",\n      \"nombre\": \"Lucía\",\n      \"email\": \"lucia@example.com\",\n      \"categoria\": \"soporte\",\n      \"mensaje\": \"No puedo acceder a mi cuenta\"\n    },\n    {\n      \"id\": \"SOL-003\",\n      \"nombre\": \"Pablo\",\n      \"email\": \"\",\n      \"categoria\": \"ventas\",\n      \"mensaje\": \"Quiero comprar un producto\"\n    },\n    {\n      \"id\": \"SOL-004\",\n      \"nombre\": \"Carolina\",\n      \"email\": \"carolina@example.com\",\n      \"categoria\": \"general\",\n      \"mensaje\": \"Quiero conocer los horarios\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2928,
+        -80
+      ],
+      "id": "aa2bb746-bffb-4d8e-99b0-80c3065a31ff",
+      "name": "Edit Fields - Fuente web"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"canal\": \"presencial\",\n  \"solicitudes\": [\n    {\n      \"id\": \"SOL-005\",\n      \"nombre\": \"Laura\",\n      \"email\": \"laura@example.com\",\n      \"categoria\": \"ventas\",\n      \"mensaje\": \"Quiero información comercial\"\n    },\n    {\n      \"id\": \"SOL-006\",\n      \"nombre\": \"Diego\",\n      \"email\": \"\",\n      \"categoria\": \"soporte\",\n      \"mensaje\": \"Necesito ayuda\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2912,
+        192
+      ],
+      "id": "548a5efb-ddcc-4191-8c81-7c47fb5cd53d",
+      "name": "Edit Fields - Fuente presencial"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "solicitudes",
+        "include": "allOtherFields",
+        "options": {
+          "destinationFieldName": "solicitud"
+        }
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        3392,
+        64
+      ],
+      "id": "480c2d82-e59a-41cb-a38b-97f62f6e8dc4",
+      "name": "Split Out - Solicitudes"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "093c7e35-4cbe-4ab7-a43f-3b3f524d9261",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "7121d786-130d-4b5a-ae10-94e9b04e76c3",
+              "leftValue": "={{ $json.mensaje }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3808,
+        32
+      ],
+      "id": "1df40c27-15d5-48c1-b403-1a707557430f",
+      "name": "IF - Datos completos"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "09ba89be-abcd-40a7-b4a8-a6b3a547a38c",
+              "name": "estado",
+              "value": "rechazado",
+              "type": "string"
+            },
+            {
+              "id": "a5139a50-a2a2-47d5-b83f-33ad44d3d92f",
+              "name": "motivo",
+              "value": "Datos obligatorios incompletos",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4112,
+        416
+      ],
+      "id": "e0e975f3-4c4b-4a02-97d2-66288220693c",
+      "name": "Edit Fields - Marcar incompleta"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c733cd5e-93f6-4284-9503-2dc5f2475058",
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "ventas",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ventas"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4696caea-493f-4b70-8abd-903535574752",
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "soporte",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Soporte"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "General"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        4112,
+        -128
+      ],
+      "id": "133f71bd-f7c5-425e-ab38-3eaaf5426596",
+      "name": "Switch - Categoria"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0f607b82-ebc9-4ec2-b002-a6dd68682d28",
+              "name": "departamento",
+              "value": "Comercial",
+              "type": "string"
+            },
+            {
+              "id": "9d1f060d-0ae8-4a81-b00a-76b506ac00bf",
+              "name": "estado",
+              "value": "derivado",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4384,
+        -368
+      ],
+      "id": "7bb02f47-b0ec-44c3-8d00-5ba439745043",
+      "name": "Edit Fields - Ventas"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f2727c28-150b-4e4b-98d7-189ad5a964a2",
+              "name": "departamento",
+              "value": "Soporte tecnico",
+              "type": "string"
+            },
+            {
+              "id": "69e4cd7b-d05e-4d9c-a66c-3c2ae6a393ad",
+              "name": "estado",
+              "value": "derivado",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4400,
+        -176
+      ],
+      "id": "19e301fd-eeb3-454b-9d47-24bb467511ad",
+      "name": "Edit Fields - Soporte"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e9a3875b-094d-456e-9f8d-719ac67c4887",
+              "name": "departamento",
+              "value": "Atencion general",
+              "type": "string"
+            },
+            {
+              "id": "a6df4764-ad71-4f7c-8938-8cd80d8b7215",
+              "name": "estado",
+              "value": "derivado",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4400,
+        0
+      ],
+      "id": "8996037a-5fc2-40fe-942d-b00ad05e0235",
+      "name": "Edit Fields - General"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "solicitudes_validas",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        4128,
+        224
+      ],
+      "id": "370be32a-5f43-41cd-9a2a-01b1340a5c9f",
+      "name": "Aggregate - Solicitudes validas"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4368,
+        272
+      ],
+      "id": "b8767056-773e-48f2-b9c5-c5a88a985b09",
+      "name": "Wait - 5 segundos",
+      "webhookId": "9a3c436d-1076-457a-840a-861e7fb16497"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "102a4260-5d2f-41ab-8e2f-fa28148fa5ca",
+              "name": "cantidad_validas",
+              "value": "={{ $json.solicitudes_validas.length }}",
+              "type": "number"
+            },
+            {
+              "id": "e6e009e1-4369-4a3b-848a-8065d63a9b29",
+              "name": "estado_reporte",
+              "value": "generado",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4608,
+        272
+      ],
+      "id": "5d5e32e5-6a2e-463c-a006-957029fa6ea4",
+      "name": "Edit Fields - Reporte final"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3184,
+        32
+      ],
+      "id": "6bafc9a3-6b4d-4a10-89e2-6eab719fbb08",
+      "name": "Merge - Fuentes"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b50325d5-8fc8-486a-a8db-bfe28eb72cb9",
+              "name": "id",
+              "value": "={{ $json.solicitud.id }}",
+              "type": "string"
+            },
+            {
+              "id": "538c757e-8d39-4919-95c3-479d4912637d",
+              "name": "nombre",
+              "value": "={{ $json.solicitud.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "3509022a-7e4d-4174-8f10-2b59297ff3aa",
+              "name": "email",
+              "value": "={{ $json.solicitud.email }}",
+              "type": "string"
+            },
+            {
+              "id": "a303ada7-ff13-421b-8a13-7641d34166fd",
+              "name": "categoria",
+              "value": "={{ $json.solicitud.categoria }}",
+              "type": "string"
+            },
+            {
+              "id": "4aae9c49-0b14-4360-8e29-cb5677abbe87",
+              "name": "mensaje",
+              "value": "={{ $json.solicitud.mensaje }}",
+              "type": "string"
+            },
+            {
+              "id": "88d1ccb6-dce5-4ea9-a0b1-ee9f05ec238c",
+              "name": "canal",
+              "value": "={{ $json.canal }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3632,
+        48
+      ],
+      "id": "077472a7-f91f-42fd-b20a-082f66f6de13",
+      "name": "Edit Fields - Normalizar"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        48
+      ],
+      "id": "260831b7-a53d-4bc7-840b-7802c840d4f7",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -208,
+        960
+      ],
+      "id": "b26c88d1-c846-48f3-9ee6-a9aca834e432",
+      "name": "When chat message received",
+      "webhookId": "5d387e4b-87be-410a-8ab1-edf2e647d795"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.chatInput }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "area",
+              "description": "Area o departamento de la empresa a la que corresponde el pedido (ej: sistemas, ventas, soporte)",
+              "required": true
+            },
+            {
+              "name": "empleado",
+              "description": "nombre completo del empleado",
+              "required": true
+            },
+            {
+              "name": "monto",
+              "type": "number",
+              "description": "monto a informar gastos o presupuestar",
+              "required": true
+            },
+            {
+              "name": "detalle",
+              "description": "resumen o detalles adicionales del pedido"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        960
+      ],
+      "id": "b64018f4-308c-4555-9945-1dd8f2ed1dbc",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        1152
+      ],
+      "id": "e574766d-b068-4ea7-830d-9a0e071ac16a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "768af269-3f4e-46f6-b07e-510e4e99b7ac",
+              "leftValue": "={{ $json.output.monto }}",
+              "rightValue": 1000000,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        368,
+        960
+      ],
+      "id": "e3f8595b-cb01-4ccb-a166-ba9e391de800",
+      "name": "monto < 1.000.0001"
+    },
+    {
+      "parameters": {
+        "sendTo": "salkinsantiago@gmail.com",
+        "subject": "[ Pedido a autorizar ]  n8n",
+        "message": "=Un usuario hizo un pedido fuera de lo esperado.... \n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        1168
+      ],
+      "id": "c76a4884-4e0a-4c0c-a0e4-b0368adfd03f",
+      "name": "PENDIENTE: enviar mail de escalamiento1",
+      "webhookId": "6dfdbffc-925d-46d7-a955-db488c59e0bd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZycXr3HBs1afR0UC",
+          "name": "Cliente Tienda de mascotas"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.area }}",
+                    "rightValue": "RRHH",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c862dfcf-d68d-4344-9905-fe5e8d3a0fe1"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "RR HH"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "4f4a6bd6-da20-4d6a-8aff-d2f8aee82b63",
+                    "leftValue": "={{ $json.output.area }}",
+                    "rightValue": "VENTAS",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ventas"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "63c82fc1-ca5d-481e-a606-18c7d0b21301",
+                    "leftValue": "={{ $json.output.area }}",
+                    "rightValue": "Clientes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Clientes"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        704,
+        848
+      ],
+      "id": "6e40b1d6-04d0-4322-b032-66694573abf4",
+      "name": "Triage por áreas1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        624
+      ],
+      "id": "3bb71586-41b8-41a5-aaff-1a7a59668ca3",
+      "name": "Mail a Insumos RRHH1",
+      "webhookId": "9c87bbb9-18ad-494b-aea0-32772b2805ed",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZycXr3HBs1afR0UC",
+          "name": "Cliente Tienda de mascotas"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1024,
+        800
+      ],
+      "id": "8566db7f-b459-4021-8c18-b5a9873eac98",
+      "name": "Notif a insumos para Ventas1",
+      "webhookId": "ee704c37-a081-4279-8667-f27b3a1d9f5f",
+      "credentials": {
+        "telegramApi": {
+          "id": "YkcYoc1CU4VUgcVh",
+          "name": "Hoteles"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        992
+      ],
+      "id": "d93609d6-1a44-4070-bd2c-eed03dd22ad3",
+      "name": "Mail a Clientes1",
+      "webhookId": "f6cbed98-aa8c-4942-a284-ffcabd68eaa6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZycXr3HBs1afR0UC",
+          "name": "Cliente Tienda de mascotas"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1ec5ac0-4ebd-4653-b5eb-b3c1e969c893",
+              "name": "empleado",
+              "value": "={{ $('Information Extractor').item.json.output.empleado }}",
+              "type": "string"
+            },
+            {
+              "id": "2e037a19-4ccc-454f-90e8-41bb8bc3d0d5",
+              "name": "dpto",
+              "value": "={{ $('Information Extractor').item.json.output.area.toUpperCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "9ee43368-79d0-4528-be89-645150a4a8f9",
+              "name": "monto",
+              "value": "=$ {{ $('Information Extractor').item.json.output.monto }} ARS",
+              "type": "string"
+            },
+            {
+              "id": "e7d1681c-6a51-45c6-a0ce-9f5a8d81f0e6",
+              "name": "canal",
+              "value": "formulario-n8n",
+              "type": "string"
+            },
+            {
+              "id": "14ff63bd-3e68-4c53-9366-a5193f104a18",
+              "name": "detalle",
+              "value": "={{ $('Information Extractor').item.json.output.detalle }}",
+              "type": "string"
+            },
+            {
+              "id": "9508fed6-f582-4458-a11b-14c35dfebaa6",
+              "name": "fecha-ISO8601",
+              "value": "={{ $now }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1520,
+        800
+      ],
+      "id": "24940c1c-f7c7-47ee-b66b-5227fdbafcf9",
+      "name": "Normalizar datos1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1MvldbSxb1WG28MA68MjIkX-qLlnJkq8Es8qoO4liqYE/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MvldbSxb1WG28MA68MjIkX-qLlnJkq8Es8qoO4liqYE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "empleado": "={{ $json.empleado }}",
+            "fecha": "={{ $json['fecha-ISO8601'] }}",
+            "canal": "={{ $json.canal }}",
+            "departamento": "={{ $json.dpto }}",
+            "importe": "={{ $json.monto }}",
+            "detalle": "={{ $json.detalle }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "empleado",
+              "displayName": "empleado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "importe",
+              "displayName": "importe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "departamento",
+              "displayName": "departamento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detalle",
+              "displayName": "detalle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1792,
+        800
+      ],
+      "id": "2beed45b-8996-4fd7-a511-cabf3c42ad26",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "C4C6j2oOLau6v5Px",
+          "name": "Google Sheets account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "monto < 1.000.000": {
+      "main": [
+        [
+          {
+            "node": "Triage por áreas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PENDIENTE: enviar mail de escalamiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form informe de gastos": {
+      "main": [
+        [
+          {
+            "node": "monto < 1.000.000",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage por áreas": {
+      "main": [
+        [
+          {
+            "node": "Mail a Insumos RRHH",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notif a insumos para Ventas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mail a Clientes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PENDIENTE: enviar mail de escalamiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail a Insumos RRHH": {
+      "main": [
+        [
+          {
+            "node": "Normalizar datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notif a insumos para Ventas": {
+      "main": [
+        [
+          {
+            "node": "Normalizar datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail a Clientes": {
+      "main": [
+        [
+          {
+            "node": "Normalizar datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar datos": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PENDIENTE: enviar mail de escalamiento": {
+      "main": [
+        [
+          {
+            "node": "Normalizar datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields - Fuente web": {
+      "main": [
+        [
+          {
+            "node": "Merge - Fuentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields - Fuente presencial": {
+      "main": [
+        [
+          {
+            "node": "Merge - Fuentes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Split Out - Solicitudes": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields - Normalizar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Datos completos": {
+      "main": [
+        [
+          {
+            "node": "Switch - Categoria",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Aggregate - Solicitudes validas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields - Marcar incompleta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch - Categoria": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields - Ventas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields - Soporte",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields - General",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate - Solicitudes validas": {
+      "main": [
+        [
+          {
+            "node": "Wait - 5 segundos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - 5 segundos": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields - Reporte final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge - Fuentes": {
+      "main": [
+        [
+          {
+            "node": "Split Out - Solicitudes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields - Normalizar": {
+      "main": [
+        [
+          {
+            "node": "IF - Datos completos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields - Fuente web",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Edit Fields - Fuente presencial",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "monto < 1.000.0001": {
+      "main": [
+        [
+          {
+            "node": "Triage por áreas1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PENDIENTE: enviar mail de escalamiento1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PENDIENTE: enviar mail de escalamiento1": {
+      "main": [
+        [
+          {
+            "node": "Normalizar datos1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage por áreas1": {
+      "main": [
+        [
+          {
+            "node": "Mail a Insumos RRHH1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Notif a insumos para Ventas1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mail a Clientes1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PENDIENTE: enviar mail de escalamiento1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail a Insumos RRHH1": {
+      "main": [
+        [
+          {
+            "node": "Normalizar datos1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notif a insumos para Ventas1": {
+      "main": [
+        [
+          {
+            "node": "Normalizar datos1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail a Clientes1": {
+      "main": [
+        [
+          {
+            "node": "Normalizar datos1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar datos1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "monto < 1.000.0001",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b50d86c2-e915-46a9-a617-cae41307cacb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c1df1e2aaebc2843777da1e4366ecc9ef85ffef2dd6eaf9e2dce3978093be782"
+  },
+  "nodeGroups": [],
+  "id": "undft59y31s1bZJ3",
+  "tags": []
+}
