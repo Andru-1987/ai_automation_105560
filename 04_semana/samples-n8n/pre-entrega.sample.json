@@ -1,0 +1,369 @@
+{
+  "name": "Preentrega 2 - Clima via Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Preentrega 2: Infraestructura de Integracion Tecnica\n**Caso de uso:** consultar el clima de una ciudad.\n\n**Camino del dato:** Origen (Webhook POST) -> Transformacion (If + HTTP Request + Edit Fields) -> Destino (Respond to Webhook)\n\n**Prueba:** POST con `{\"ciudad\": \"Buenos Aires\"}`",
+        "height": 240,
+        "width": 1300,
+        "color": 7
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Sticky Titulo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, -420]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Trigger (Origen)\nRecibe un **POST** con el body `{\"ciudad\": \"...\"}`.\n\n- Modo de respuesta: *Using Respond to Webhook*.\n- Salida: item con `body.ciudad`.",
+        "height": 260,
+        "width": 240,
+        "color": 4
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Sticky Webhook",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, -120]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Validacion (If)\nExpresion: `{{ $json.body.ciudad }}` **is not empty**.\n\n- **true:** consulta la API.\n- **false:** rama de error de validacion.\n\nAhorra cuota de API y evita errores 400/404.",
+        "height": 260,
+        "width": 260,
+        "color": 3
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Sticky If",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [230, -120]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Ingesta externa (HTTP Request)\nGET a OpenWeatherMap con `q = {{ $json.body.ciudad }}`.\n\n- API Key en **Credentials** (Query Auth, parametro `appid`), nunca en texto plano.\n- Settings: *On Error = Continue (using error output)* y *Retry On Fail*.\n- Salida 0: JSON del clima. Salida 1: fallo de la API.",
+        "height": 260,
+        "width": 260,
+        "color": 5
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Sticky HTTP",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [520, -120]
+    },
+    {
+      "parameters": {
+        "content": "### 4. Transformacion (Edit Fields)\nConserva solo 3 campos:\n- `ciudad` = `{{ $json.name }}`\n- `temperatura_c` = `{{ $json.main.temp }}`\n- `estado` = `{{ $json.weather[0].description }}`\n\n*Include Other Fields* desactivado: salida limpia.",
+        "height": 260,
+        "width": 240,
+        "color": 6
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Sticky Set OK",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [800, -120]
+    },
+    {
+      "parameters": {
+        "content": "### 5. Destino (Respond to Webhook)\nDevuelve el JSON final al cliente.\n\nCodigo HTTP por expresion:\n- 200 OK\n- 400 si falta `ciudad`\n- 502 si cae la API\n\nEste JSON es el que se captura en el panel de ejecucion.",
+        "height": 260,
+        "width": 260,
+        "color": 4
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Sticky Respond",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1060, -120]
+    },
+    {
+      "parameters": {
+        "content": "### Rama false: error de validacion\nCrea `error_validacion = \"Falta campo ciudad\"`.\nNo se consume la API.",
+        "height": 140,
+        "width": 260,
+        "color": 2
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Sticky Error Validacion",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [500, 580]
+    },
+    {
+      "parameters": {
+        "content": "### Rama de error de la API\nSalida de error del HTTP Request (timeout, 4xx, 5xx).\nCrea `error_api` y `detalle` en vez de propagar `undefined`.\n\n**Reflexion:** un **Error Trigger** (workflow aparte) notificaria el fallo; el **If**/error output evita que datos invalidos lleguen a la transformacion.",
+        "height": 220,
+        "width": 300,
+        "color": 2
+      },
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "Sticky Error API",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [780, 540]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "clima",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 300],
+      "webhookId": "preentrega2-clima"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c3000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.body.ciudad }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000002",
+      "name": "IF ciudad existe",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://api.openweathermap.org/data/2.5/weather",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.body.ciudad }}"
+            },
+            {
+              "name": "units",
+              "value": "metric"
+            },
+            {
+              "name": "lang",
+              "value": "es"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000003",
+      "name": "HTTP Request Clima",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [540, 200],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d4000000-0000-4000-8000-000000000001",
+              "name": "ciudad",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "d4000000-0000-4000-8000-000000000002",
+              "name": "temperatura_c",
+              "value": "={{ $json.main.temp }}",
+              "type": "number"
+            },
+            {
+              "id": "d4000000-0000-4000-8000-000000000003",
+              "name": "estado",
+              "value": "={{ $json.weather[0].description }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000004",
+      "name": "Edit Fields Clima",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [800, 200]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d4000000-0000-4000-8000-000000000004",
+              "name": "error_validacion",
+              "value": "Falta campo ciudad",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000005",
+      "name": "Edit Fields Error Validacion",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [540, 440]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d4000000-0000-4000-8000-000000000005",
+              "name": "error_api",
+              "value": "La API externa no respondio correctamente",
+              "type": "string"
+            },
+            {
+              "id": "d4000000-0000-4000-8000-000000000006",
+              "name": "detalle",
+              "value": "={{ $json.error?.message ?? 'sin detalle' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000006",
+      "name": "Edit Fields Error API",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [800, 380]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": "={{ $json.error_validacion ? 400 : ($json.error_api ? 502 : 200) }}"
+        }
+      },
+      "id": "b2000000-0000-4000-8000-000000000007",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1080, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "IF ciudad existe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF ciudad existe": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request Clima",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields Error Validacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Clima": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields Clima",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields Error API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields Clima": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields Error Validacion": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields Error API": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

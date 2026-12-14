@@ -1,0 +1,390 @@
+{
+  "name": "Problema 2 - Clarin RSS a Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Problema 2 (variante): Noticias de Clarin por seccion -> Google Sheets\nLee el RSS de cada seccion, normaliza los campos y los guarda en una hoja con OAuth2.\n\n**Hoja requerida:** fila 1 con encabezados exactos: `seccion | titulo | link | fecha | autor | resumen`.",
+        "height": 170,
+        "width": 1800,
+        "color": 7
+      },
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Sticky Titulo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Trigger\nManual para probar. Luego se puede cambiar por un **Schedule Trigger** (ej. cada hora).",
+        "height": 240,
+        "width": 240,
+        "color": 5
+      },
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Sticky Manual",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Lista de secciones\nEdit Fields con un array `secciones` (nombre + URL del RSS).\n\nPara agregar una seccion: sumar `{\"seccion\":\"X\",\"url\":\"...\"}` al array.\nCandidatas a verificar en clarin.com/rss.html: sociedad, espectaculos, opinion, cultura, rural.",
+        "height": 240,
+        "width": 260,
+        "color": 4
+      },
+      "id": "00000000-0000-4000-8000-000000000003",
+      "name": "Sticky Secciones",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Split Out\nConvierte el array en **1 item por seccion**. Desde aca n8n itera solo: el nodo siguiente corre una vez por item.",
+        "height": 240,
+        "width": 240,
+        "color": 3
+      },
+      "id": "00000000-0000-4000-8000-000000000004",
+      "name": "Sticky Split",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. RSS Read\nURL: `{{ $json.url }}`.\nCada feed devuelve N noticias: la salida son **todas las noticias de todas las secciones**.\n\nSettings > On Error = **Continue**: si un feed falla (URL incorrecta o bloqueo), los demas siguen.",
+        "height": 240,
+        "width": 260,
+        "color": 6
+      },
+      "id": "00000000-0000-4000-8000-000000000005",
+      "name": "Sticky RSS",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        760,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 4. Filter\n`{{ $json.title }}` is not empty. Descarta items de error de feeds caidos.",
+        "height": 240,
+        "width": 240,
+        "color": 2
+      },
+      "id": "00000000-0000-4000-8000-000000000006",
+      "name": "Sticky Filter",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 5. Edit Fields\nMapeo manual:\n- `seccion` desde el nodo Split Out\n- `titulo`, `link`, `fecha` (isoDate), `autor`, `resumen`\n\n*Include Other Fields* desactivado.",
+        "height": 240,
+        "width": 260,
+        "color": 6
+      },
+      "id": "00000000-0000-4000-8000-000000000007",
+      "name": "Sticky Set",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 6. Google Sheets (Append or Update)\nCredencial **OAuth2** (Problema 2). Match por columna `link`: no duplica noticias al re-ejecutar.\n\nReemplazar el ID del Spreadsheet y elegir la hoja.",
+        "height": 240,
+        "width": 280,
+        "color": 4
+      },
+      "id": "00000000-0000-4000-8000-000000000008",
+      "name": "Sticky Sheets",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        -240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000009",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00000000-0000-4000-8000-000000000010",
+              "name": "secciones",
+              "value": "={{ [{\"seccion\": \"Lo ultimo\", \"url\": \"https://www.clarin.com/rss/lo-ultimo/\"}, {\"seccion\": \"Politica\", \"url\": \"https://www.clarin.com/rss/politica/\"}, {\"seccion\": \"Mundo\", \"url\": \"https://www.clarin.com/rss/mundo/\"}, {\"seccion\": \"Economia\", \"url\": \"https://www.clarin.com/rss/economia/\"}, {\"seccion\": \"Futbol\", \"url\": \"https://www.clarin.com/rss/deportes/futbol\"}] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000011",
+      "name": "Edit Fields Secciones",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "secciones",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000012",
+      "name": "Split Out Secciones",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000013",
+      "name": "RSS Read Clarin",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        780,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-8000-000000000014",
+              "leftValue": "={{ $json.title }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000015",
+      "name": "Filter titulo",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00000000-0000-4000-8000-000000000016",
+              "name": "seccion",
+              "value": "={{ $('Split Out Secciones').item.json.seccion }}",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000017",
+              "name": "titulo",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000018",
+              "name": "link",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000019",
+              "name": "fecha",
+              "value": "={{ $json.isoDate }}",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000020",
+              "name": "autor",
+              "value": "={{ $json.creator ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000021",
+              "name": "resumen",
+              "value": "={{ $json.contentSnippet ?? '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000022",
+      "name": "Edit Fields Noticia",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REEMPLAZAR_ID_DEL_SPREADSHEET",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Noticias",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "link"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000023",
+      "name": "Google Sheets Guardar",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1580,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields Secciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields Secciones": {
+      "main": [
+        [
+          {
+            "node": "Split Out Secciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Secciones": {
+      "main": [
+        [
+          {
+            "node": "RSS Read Clarin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read Clarin": {
+      "main": [
+        [
+          {
+            "node": "Filter titulo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter titulo": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields Noticia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields Noticia": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets Guardar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

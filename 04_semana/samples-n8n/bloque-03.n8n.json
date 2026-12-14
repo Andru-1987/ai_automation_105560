@@ -1,0 +1,248 @@
+{
+  "name": "Problema 3 - Webhook Filter HTTP",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Problema 3 / E3: Webhook receptivo + HTTP Request\nRecibe `{\"user_id\": 1}`, filtra vacios, consulta una API y devuelve JSON limpio.",
+        "height": 160,
+        "width": 1100,
+        "color": 7
+      },
+      "id": "00000000-0000-4000-8000-000000000048",
+      "name": "Sticky Titulo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Webhook (POST)\nPath `mi-webhook`. Recibe el Body JSON.\nSalida: `body.user_id`.\n\n*Listen for test event* = Test URL.\nWorkflow activo = Production URL.",
+        "height": 300,
+        "width": 250,
+        "color": 4
+      },
+      "id": "00000000-0000-4000-8000-000000000049",
+      "name": "Sticky Webhook",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Filter\n`{{ $json.body.user_id }}` is not empty.\n\nSi llega vacio, el item se descarta y no se gasta una llamada a la API.",
+        "height": 300,
+        "width": 250,
+        "color": 3
+      },
+      "id": "00000000-0000-4000-8000-000000000050",
+      "name": "Sticky Filter",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        230,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. HTTP Request (GET)\nURL: `.../users/{{ $json.body.user_id }}`.\n\nAPI de demo sin auth. En una API real: Authentication > Generic Credential Type y credencial cifrada (nunca la key en un Header manual).",
+        "height": 300,
+        "width": 280,
+        "color": 5
+      },
+      "id": "00000000-0000-4000-8000-000000000051",
+      "name": "Sticky HTTP",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 4. Edit Fields\nSolo expone `id`, `nombre`, `email`, `ciudad`.\n*Include Other Fields* desactivado.",
+        "height": 300,
+        "width": 260,
+        "color": 6
+      },
+      "id": "00000000-0000-4000-8000-000000000052",
+      "name": "Sticky Set",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        800,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Pruebas con curl\n```\ncurl -X POST \"https://TU-N8N/webhook-test/mi-webhook\" -H \"Content-Type: application/json\" -d '{\"user_id\": 1}'\n```\nProduccion: cambiar `/webhook-test/` por `/webhook/` y activar el workflow.\nCriterio: Filter pasa, HTTP responde 200, Edit Fields entrega JSON limpio.",
+        "height": 200,
+        "width": 1100,
+        "color": 2
+      },
+      "id": "00000000-0000-4000-8000-000000000053",
+      "name": "Sticky Curl",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mi-webhook",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000054",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "p3-mi-webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-8000-000000000055",
+              "leftValue": "={{ $json.body.user_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000056",
+      "name": "Filter user_id",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://jsonplaceholder.typicode.com/users/{{ $json.body.user_id }}",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000057",
+      "name": "HTTP Request Usuario",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00000000-0000-4000-8000-000000000058",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000059",
+              "name": "nombre",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000060",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000061",
+              "name": "ciudad",
+              "value": "={{ $json.address.city }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000062",
+      "name": "Edit Fields Usuario",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Filter user_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter user_id": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request Usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Usuario": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields Usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

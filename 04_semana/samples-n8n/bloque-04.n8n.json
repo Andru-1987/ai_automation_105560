@@ -1,0 +1,217 @@
+{
+  "name": "E7 - Webhook vs Polling",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## E7: Webhook vs. Polling\nDos disparadores equivalentes para ver la diferencia.",
+        "height": 140,
+        "width": 1000,
+        "color": 7
+      },
+      "id": "00000000-0000-4000-8000-000000000063",
+      "name": "Sticky Titulo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Caso A: pasarela de pagos -> **Webhook**\nEl proveedor avisa al instante. No se gastan peticiones cuando no hay eventos. Recomendado si la API ofrece notificaciones.",
+        "height": 160,
+        "width": 560,
+        "color": 4
+      },
+      "id": "00000000-0000-4000-8000-000000000064",
+      "name": "Sticky A",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Caso B: sistema antiguo con solo `GET /pedidos?estado=nuevo` -> **Polling**\nSchedule Trigger + HTTP Request. No puede emitir eventos, hay que consultarlo.",
+        "height": 150,
+        "width": 760,
+        "color": 3
+      },
+      "id": "00000000-0000-4000-8000-000000000065",
+      "name": "Sticky B",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Caso C: API limitada a 60 peticiones/hora\nWebhook si la API lo permite. Si no, Polling espaciado: cada 2 a 5 minutos (30 a 12 req/hora). Un intervalo agresivo causa **429**. Ajustar *Minutes Between Triggers* en el Schedule Trigger y agregar un nodo Wait si se consulta por lotes.",
+        "height": 170,
+        "width": 760,
+        "color": 2
+      },
+      "id": "00000000-0000-4000-8000-000000000066",
+      "name": "Sticky C",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pasarela-pagos",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000067",
+      "name": "Webhook Pasarela",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        80
+      ],
+      "webhookId": "e7-pasarela"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00000000-0000-4000-8000-000000000068",
+              "name": "evento_recibido",
+              "value": "={{ JSON.stringify($json.body) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000069",
+      "name": "Edit Fields Evento",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000070",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://httpbin.org/get",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "estado",
+              "value": "nuevo"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000071",
+      "name": "HTTP Request Pedidos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00000000-0000-4000-8000-000000000072",
+              "name": "estado_consultado",
+              "value": "={{ $json.args.estado }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000073",
+      "name": "Edit Fields Pedidos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        560
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Pasarela": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields Evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request Pedidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Pedidos": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields Pedidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

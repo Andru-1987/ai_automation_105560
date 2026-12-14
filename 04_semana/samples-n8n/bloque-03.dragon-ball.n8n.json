@@ -1,0 +1,385 @@
+{
+  "name": "Problema 3 - Dragon Ball Card HTML",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Problema 3: Webhook -> API Dragon Ball -> Card HTML descargable\nRecibe `{\"id\": 2}`, consulta `dragonball-api.com`, genera una card HTML y la devuelve como **archivo descargable**.",
+        "height": 170,
+        "width": 1700,
+        "color": 7
+      },
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Sticky Titulo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Webhook (POST)\nPath `personaje`. Body: `{\"id\": 2}`.\nResponse: *Using Respond to Webhook*.",
+        "height": 240,
+        "width": 250,
+        "color": 4
+      },
+      "id": "00000000-0000-4000-8000-000000000003",
+      "name": "Sticky Webhook",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. IF\n`{{ $json.body.id }}` is not empty.\nfalse: responde 400 sin gastar la API.",
+        "height": 240,
+        "width": 250,
+        "color": 3
+      },
+      "id": "00000000-0000-4000-8000-000000000004",
+      "name": "Sticky IF",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        230,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. HTTP Request (GET)\n`/api/characters/{{ $json.body.id }}`. Sin auth.\nSettings: *On Error = Continue (using error output)* para manejar 404.",
+        "height": 240,
+        "width": 250,
+        "color": 5
+      },
+      "id": "00000000-0000-4000-8000-000000000005",
+      "name": "Sticky HTTP",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 4. HTML node\nPlantilla con expresiones: `{{ $json.name }}`, `{{ $json.ki }}`, planeta y un `.map()` para las transformaciones.\nSalida: campo `html`.",
+        "height": 240,
+        "width": 250,
+        "color": 6
+      },
+      "id": "00000000-0000-4000-8000-000000000006",
+      "name": "Sticky HTML",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        770,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 5. Convert to File\nConvierte el texto del campo `html` en un **archivo binario** `.html` (propiedad `data`).",
+        "height": 240,
+        "width": 250,
+        "color": 6
+      },
+      "id": "00000000-0000-4000-8000-000000000007",
+      "name": "Sticky Convert",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 6. Respond to Webhook\nDevuelve el binario con `Content-Disposition: attachment`: el navegador o curl lo **descarga**.",
+        "height": 240,
+        "width": 260,
+        "color": 4
+      },
+      "id": "00000000-0000-4000-8000-000000000008",
+      "name": "Sticky Respond",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1310,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Prueba con curl\n```\ncurl -X POST \"http://localhost:5678/webhook-test/personaje\" -H \"Content-Type: application/json\" -d '{\"id\": 2}' -o vegeta_card.html\n```\nAbrir `vegeta_card.html` en el navegador.\nProduccion: `/webhook/personaje` con el workflow activo.",
+        "height": 300,
+        "width": 520,
+        "color": 2
+      },
+      "id": "00000000-0000-4000-8000-000000000009",
+      "name": "Sticky Curl",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Ramas de error\n- IF false: 400 `Falta campo id`.\n- HTTP error output (ej. id inexistente): 404 `Personaje no encontrado`.",
+        "height": 140,
+        "width": 560,
+        "color": 2
+      },
+      "id": "00000000-0000-4000-8000-000000000010",
+      "name": "Sticky Errores",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "personaje",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000011",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "p3-personaje"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.body.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000012",
+      "name": "IF id existe",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://dragonball-api.com/api/characters/{{ $json.body.id }}",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000013",
+      "name": "HTTP Request Personaje",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        300
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "generateHtmlTemplate",
+        "html": "<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>{{ $json.name }}</title><style>\n*{box-sizing:border-box}body{margin:0;padding:32px;background:#0f1220;font-family:Segoe UI,Roboto,Arial,sans-serif;color:#e8ebf5}\n.card{max-width:760px;margin:0 auto;background:#181c2f;border-radius:20px;overflow:hidden;border:1px solid #2a3050}\n.hero{display:block;width:100%;max-height:420px;object-fit:contain;background:linear-gradient(160deg,#2b3566,#12162a);padding:16px}\n.body{padding:24px 28px 28px}h1{margin:0 0 10px;font-size:34px;color:#ffb347}\nh2{margin:26px 0 10px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#8fa0d8}\n.tags span{display:inline-block;margin:0 8px 8px 0;padding:4px 12px;border-radius:999px;background:#262c4a;font-size:13px}\n.stats{display:flex;gap:12px;margin-top:6px}.stats div{flex:1;background:#12162a;border-radius:12px;padding:12px 16px}\n.stats small,.t small{display:block;color:#8fa0d8;font-size:12px}.stats b{font-size:18px;color:#ffd166}\n.desc{line-height:1.6;color:#cdd3ea;font-size:15px}\n.planet{display:flex;gap:14px;align-items:center;background:#12162a;border-radius:12px;padding:12px}.planet img{width:96px;height:64px;object-fit:cover;border-radius:8px}\n.trans{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}\n.t{background:#12162a;border-radius:12px;padding:10px;text-align:center}.t img{width:100%;height:110px;object-fit:contain}.t b{display:block;font-size:13px;margin-top:6px}\n</style></head><body><div class=\"card\"><img class=\"hero\" src=\"{{ $json.image }}\" alt=\"{{ $json.name }}\"><div class=\"body\"><h1>{{ $json.name }}</h1><div class=\"tags\"><span>{{ $json.race }}</span><span>{{ $json.gender }}</span><span>{{ $json.affiliation }}</span></div><div class=\"stats\"><div><small>Ki</small><b>{{ $json.ki }}</b></div><div><small>Max Ki</small><b>{{ $json.maxKi }}</b></div></div><h2>Descripcion</h2><p class=\"desc\">{{ $json.description }}</p><h2>Planeta de origen</h2><div class=\"planet\"><img src=\"{{ $json.originPlanet.image }}\"><div><b>{{ $json.originPlanet.name }}</b><br><small>{{ $json.originPlanet.isDestroyed ? 'Destruido' : 'Activo' }}</small></div></div><h2>Transformaciones</h2><div class=\"trans\">{{ ($json.transformations || []).map(t => '<div class=\"t\"><img src=\"' + encodeURI(t.image) + '\"><b>' + t.name + '</b><small>Ki: ' + t.ki + '</small></div>').join('') }}</div></div></div></body></html>"
+      },
+      "id": "00000000-0000-4000-8000-000000000014",
+      "name": "HTML Card",
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        780,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "html",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "={{ $('HTTP Request Personaje').item.json.name }}_card.html"
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000015",
+      "name": "Convert to File",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "inputFieldName": "data",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Content-Disposition",
+                "value": "={{ 'attachment; filename=\"' + $('HTTP Request Personaje').item.json.name + '_card.html\"' }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000016",
+      "name": "Respond Descarga",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"error\": \"Falta campo id\" }",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000017",
+      "name": "Respond 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"error\": \"Personaje no encontrado\" }",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000018",
+      "name": "Respond 404",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        520
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "IF id existe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF id existe": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request Personaje",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Personaje": {
+      "main": [
+        [
+          {
+            "node": "HTML Card",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 404",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML Card": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Respond Descarga",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

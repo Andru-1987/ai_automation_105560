@@ -1,0 +1,572 @@
+{
+  "name": "Problema 1 - Detective de Errores HTTP",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Problema 1: Detective de Errores HTTP\nGenera los codigos 401, 403, 404, 429 y 500 contra httpbin.org y diagnostica causa raiz y accion correctiva.\n\n**Uso:** boton *Execute workflow*. No requiere credenciales.",
+        "height": 200,
+        "width": 1100,
+        "color": 7
+      },
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Sticky Titulo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Casos de prueba\nNodo Code que emite 5 items: `{codigo: 401}`, 403, 404, 429, 500.",
+        "height": 200,
+        "width": 260,
+        "color": 4
+      },
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Sticky Casos",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. HTTP Request\nGET `https://httpbin.org/status/{{ $json.codigo }}`.\n\nOptions > Response: **Include Response Headers and Status** + **Never Error**. Asi el codigo llega en `$json.statusCode` y el flujo no se detiene.",
+        "height": 230,
+        "width": 260,
+        "color": 5
+      },
+      "id": "00000000-0000-4000-8000-000000000003",
+      "name": "Sticky HTTP",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Switch\nUna salida por codigo, leyendo `{{ $json.statusCode }}`. Cada rama tiene su diagnostico.",
+        "height": 200,
+        "width": 220,
+        "color": 3
+      },
+      "id": "00000000-0000-4000-8000-000000000004",
+      "name": "Sticky Switch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        710,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 4. Diagnosticos (Edit Fields)\n| Codigo | Pista | Quien actua |\n|---|---|---|\n| 401 | No se quien sos | Cliente |\n| 403 | Se quien sos, no podes pasar | Cliente / admin API |\n| 404 | No encuentro eso | Cliente |\n| 429 | Pedis demasiado | Cliente |\n| 500 | Me fallo algo | Proveedor |\n\n**401 vs 403:** 401 se corrige en la credencial; 403 en scopes o permisos.",
+        "height": 420,
+        "width": 420,
+        "color": 6
+      },
+      "id": "00000000-0000-4000-8000-000000000005",
+      "name": "Sticky Diagnosticos",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Opciones de manejo de errores (Settings del nodo)\n- **Retry On Fail:** errores pasajeros (500, 502, 503).\n- **Stop Workflow:** comportamiento por defecto.\n- **Continue:** sigue con un item con campo `error`.\n- **Continue (using error output):** salida de error separada.\n\nAqui se usa *Never Error* para poder inspeccionar cualquier codigo en un Switch.",
+        "height": 230,
+        "width": 760,
+        "color": 2
+      },
+      "id": "00000000-0000-4000-8000-000000000006",
+      "name": "Sticky OnError",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        520
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000007",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [401, 403, 404, 429, 500].map(c => ({ json: { codigo: c } }));"
+      },
+      "id": "00000000-0000-4000-8000-000000000008",
+      "name": "Casos de prueba",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://httpbin.org/status/{{ $json.codigo }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000009",
+      "name": "HTTP Request Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000010",
+                    "leftValue": "={{ $json.statusCode }}",
+                    "rightValue": 401,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "401"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000011",
+                    "leftValue": "={{ $json.statusCode }}",
+                    "rightValue": 403,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "403"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000012",
+                    "leftValue": "={{ $json.statusCode }}",
+                    "rightValue": 404,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "404"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000013",
+                    "leftValue": "={{ $json.statusCode }}",
+                    "rightValue": 429,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "429"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000014",
+                    "leftValue": "={{ $json.statusCode }}",
+                    "rightValue": 500,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "500"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000015",
+      "name": "Switch Codigo",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        740,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00000000-0000-4000-8000-000000000016",
+              "name": "codigo",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000017",
+              "name": "causa_raiz",
+              "value": "Credencial faltante, erronea o vencida",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000018",
+              "name": "quien_actua",
+              "value": "Vos (cliente)",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000019",
+              "name": "accion_correctiva",
+              "value": "Reautenticar la credencial o revisar el header Authorization",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000020",
+      "name": "Diagnostico 401",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1000,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00000000-0000-4000-8000-000000000021",
+              "name": "codigo",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000022",
+              "name": "causa_raiz",
+              "value": "Identidad valida pero permisos o scopes insuficientes",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000023",
+              "name": "quien_actua",
+              "value": "Vos / administrador de la API",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000024",
+              "name": "accion_correctiva",
+              "value": "Ampliar scopes o permisos",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000025",
+      "name": "Diagnostico 403",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1000,
+        250
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00000000-0000-4000-8000-000000000026",
+              "name": "codigo",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000027",
+              "name": "causa_raiz",
+              "value": "Ruta incorrecta o ID inexistente",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000028",
+              "name": "quien_actua",
+              "value": "Vos (cliente)",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000029",
+              "name": "accion_correctiva",
+              "value": "Validar la URL y las expresiones dinamicas",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000030",
+      "name": "Diagnostico 404",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1000,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00000000-0000-4000-8000-000000000031",
+              "name": "codigo",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000032",
+              "name": "causa_raiz",
+              "value": "Rate limit excedido",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000033",
+              "name": "quien_actua",
+              "value": "Vos (cliente)",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000034",
+              "name": "accion_correctiva",
+              "value": "Espaciar el polling, procesar por lotes o usar nodo Wait",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000035",
+      "name": "Diagnostico 429",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1000,
+        550
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "00000000-0000-4000-8000-000000000036",
+              "name": "codigo",
+              "value": "={{ $json.statusCode }}",
+              "type": "number"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000037",
+              "name": "causa_raiz",
+              "value": "Error interno del servidor externo",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000038",
+              "name": "quien_actua",
+              "value": "El proveedor de la API",
+              "type": "string"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000039",
+              "name": "accion_correctiva",
+              "value": "Activar Retry On Fail y registrar el incidente",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000040",
+      "name": "Diagnostico 500",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1000,
+        700
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Casos de prueba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Casos de prueba": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Status": {
+      "main": [
+        [
+          {
+            "node": "Switch Codigo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Codigo": {
+      "main": [
+        [
+          {
+            "node": "Diagnostico 401",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Diagnostico 403",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Diagnostico 404",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Diagnostico 429",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Diagnostico 500",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

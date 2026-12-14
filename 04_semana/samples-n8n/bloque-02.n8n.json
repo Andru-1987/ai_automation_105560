@@ -1,0 +1,137 @@
+{
+  "name": "Problema 2 - OAuth2 Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Problema 2: El Laberinto de OAuth2\nConectar n8n con **Google Sheets** mediante OAuth2 y resolver *Redirect URI mismatch*.",
+        "height": 160,
+        "width": 1100,
+        "color": 7
+      },
+      "id": "00000000-0000-4000-8000-000000000041",
+      "name": "Sticky Titulo",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Paso a paso\n1. En n8n: Credentials > New > **Google Sheets OAuth2 API**. Copiar la **OAuth Redirect URL**.\n2. Google Cloud Console > proyecto > habilitar **Google Sheets API**.\n3. APIs & Services > Credentials > Create > **OAuth client ID** (Web application).\n4. Pegar la Redirect URL **exacta** en *Authorized redirect URIs*.\n5. Copiar **Client ID** y **Client Secret** a n8n.\n6. Pantalla de consentimiento: agregar tu mail como *Test user*.\n7. En n8n: **Sign in with Google**, aceptar scopes. Estado verde = conectado.",
+        "height": 400,
+        "width": 560,
+        "color": 4
+      },
+      "id": "00000000-0000-4000-8000-000000000042",
+      "name": "Sticky Pasos",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Piezas de OAuth2\n| Pieza | Error tipico |\n|---|---|\n| Client ID | Copiarlo incompleto |\n| Redirect URI | *Mismatch* si no es identica (barra final, http vs https) |\n| Scopes | Pocos scopes = 403 |\n| Consentimiento | Cerrarla antes de terminar = handshake incompleto |\n\n**Tip:** copiar y pegar, nunca tipear.\n**Aceptacion:** credencial verde y lectura sin 401 ni 403.",
+        "height": 400,
+        "width": 520,
+        "color": 2
+      },
+      "id": "00000000-0000-4000-8000-000000000043",
+      "name": "Sticky Piezas",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Trigger\nEjecucion manual para probar la credencial.",
+        "height": 120,
+        "width": 240,
+        "color": 5
+      },
+      "id": "00000000-0000-4000-8000-000000000044",
+      "name": "Sticky Manual",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Google Sheets (Get row(s))\n1. Seleccionar la credencial OAuth2.\n2. Elegir el Spreadsheet y la hoja.\n3. Execute: debe devolver filas, no 401 ni 403.\n\nReemplazar `REEMPLAZAR_ID_DEL_SPREADSHEET` (el ID esta en la URL del Sheet entre `/d/` y `/edit`).",
+        "height": 230,
+        "width": 320,
+        "color": 6
+      },
+      "id": "00000000-0000-4000-8000-000000000045",
+      "name": "Sticky Sheets",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        420
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000046",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "REEMPLAZAR_ID_DEL_SPREADSHEET",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Hoja 1",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000047",
+      "name": "Google Sheets Leer",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        280,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets Leer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
