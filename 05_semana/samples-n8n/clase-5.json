@@ -1,0 +1,797 @@
+{
+  "name": "My workflow 6",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "https://drive.google.com/drive/folders/1_lO7H2v8a0yGg2rd0L6SV8zcJAZRRacD",
+          "mode": "url"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        208
+      ],
+      "id": "a065fff7-0812-4ef4-9f54-361a3be254ef",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ckQPBaZjRvpnjH8u",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d3928177-437b-4268-9ff3-5b1f2e9e7b18",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ckQPBaZjRvpnjH8u",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "'1_lO7H2v8a0yGg2rd0L6SV8zcJAZRRacD' in parents and trashed = false and mimeType = 'application/pdf'",
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "0f5804be-6e71-430b-8c2e-df39942fc27d",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ckQPBaZjRvpnjH8u",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {
+          "maxPages": 10
+        }
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "250b3cd8-a062-46a7-8907-7df9cd333b7b",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.text }}",
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"numero_factura\": {\"type\": [\"string\", \"null\"]},\n    \"fecha_emision\": {\"type\": [\"string\", \"null\"]},\n    \"fecha_vencimiento\": {\"type\": [\"string\", \"null\"]},\n    \"emisor\": {\"type\": [\"string\", \"null\"]},\n    \"cuit_emisor\": {\"type\": [\"string\", \"null\"]},\n    \"cliente\": {\"type\": [\"string\", \"null\"]},\n    \"id_cliente\": {\"type\": [\"string\", \"null\"]},\n    \"categoria\": {\"type\": [\"string\", \"null\"]},\n    \"moneda\": {\"type\": [\"string\", \"null\"]},\n    \"subtotal\": {\"type\": [\"number\", \"null\"]},\n    \"iva\": {\"type\": [\"number\", \"null\"]},\n    \"total\": {\"type\": [\"number\", \"null\"]},\n    \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"descripcion\": {\"type\": \"string\"},\n          \"importe\": {\"type\": [\"number\", \"null\"]}\n        },\n        \"required\": [\"descripcion\", \"importe\"]\n      }\n    }\n  }\n}",
+        "options": {
+          "systemPromptTemplate": "Sos un extractor de informacion de facturas. Extrae exclusivamente los datos presentes en el texto recibido. No inventes informacion ni calcules valores faltantes. Utiliza null cuando un dato no este disponible. Normaliza las fechas al formato YYYY-MM-DD. Representa los importes como numeros decimales sin simbolos monetarios ni separadores de miles. Utiliza codigos de moneda ISO 4217, como ARS, USD o EUR. Conserva los identificadores como texto. No corrijas inconsistencias matematicas del documento. Devuelve unicamente la informacion solicitada."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1,
+      "position": [
+        864,
+        0
+      ],
+      "id": "1cee9583-9e35-4fe5-8ee6-3e83dd285009",
+      "name": "Extract Invoice Data",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        864,
+        208
+      ],
+      "id": "a7569973-0d01-46c3-993d-bfd07fb788f4",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "X8QvwV4R15sz1r5i",
+          "name": "OpenRouter account mal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "Extrae y transcribe todo el texto visible en esta imagen. Respeta los valores, números, fechas, importes y nombres originales. No interpretes, no resumas y no inventes información. Si algún dato es ilegible, indícalo como [ILEGIBLE]. Devuelve únicamente el texto extraído.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        624,
+        464
+      ],
+      "id": "2b5e957e-3a0b-4924-95ab-c46bc1628e97",
+      "name": "Analyze Image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Go58dVoRnET9M5rm",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "'1_lO7H2v8a0yGg2rd0L6SV8zcJAZRRacD' in parents and trashed = false and mimeType = 'image/jpeg'",
+        "returnAll": true,
+        "filter": {},
+        "options": {
+          "fields": [
+            "id",
+            "name",
+            "mimeType",
+            "webViewLink",
+            "createdTime"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        96,
+        464
+      ],
+      "id": "63653bde-944e-4a83-b56a-00d07473d158",
+      "name": "Search Images1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ckQPBaZjRvpnjH8u",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        368,
+        464
+      ],
+      "id": "a162e9d9-8425-4be9-a27a-0155ebb74654",
+      "name": "Download file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ckQPBaZjRvpnjH8u",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.content.parts[0].text }}",
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"numero_factura\": {\"type\": [\"string\", \"null\"]},\n    \"fecha_emision\": {\"type\": [\"string\", \"null\"]},\n    \"fecha_vencimiento\": {\"type\": [\"string\", \"null\"]},\n    \"emisor\": {\"type\": [\"string\", \"null\"]},\n    \"cuit_emisor\": {\"type\": [\"string\", \"null\"]},\n    \"cliente\": {\"type\": [\"string\", \"null\"]},\n    \"id_cliente\": {\"type\": [\"string\", \"null\"]},\n    \"categoria\": {\"type\": [\"string\", \"null\"]},\n    \"moneda\": {\"type\": [\"string\", \"null\"]},\n    \"subtotal\": {\"type\": [\"number\", \"null\"]},\n    \"iva\": {\"type\": [\"number\", \"null\"]},\n    \"total\": {\"type\": [\"number\", \"null\"]},\n    \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"descripcion\": {\"type\": \"string\"},\n          \"importe\": {\"type\": [\"number\", \"null\"]}\n        },\n        \"required\": [\"descripcion\", \"importe\"]\n      }\n    }\n  }\n}",
+        "options": {
+          "systemPromptTemplate": "Sos un extractor de informacion de facturas. Extrae exclusivamente los datos presentes en el texto recibido. No inventes informacion ni calcules valores faltantes. Utiliza null cuando un dato no este disponible. Normaliza las fechas al formato YYYY-MM-DD. Representa los importes como numeros decimales sin simbolos monetarios ni separadores de miles. Utiliza codigos de moneda ISO 4217, como ARS, USD o EUR. Conserva los identificadores como texto. No corrijas inconsistencias matematicas del documento. Devuelve unicamente la informacion solicitada."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1,
+      "position": [
+        912,
+        464
+      ],
+      "id": "3f967927-c477-4350-ad0b-b727e88d0ef7",
+      "name": "Extract Invoice Data1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        896,
+        656
+      ],
+      "id": "7cb8c0ae-200c-49bd-93cd-53c24042dfba",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "iT4j0JaxZzlTafO2",
+          "name": "OpenRouter account Z"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Registro con Idempotencia\n\n",
+        "height": 368,
+        "width": 720,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1392,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "f7aecd39-7960-4eef-8c98-5510fcbbeb22",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1MvldbSxb1WG28MA68MjIkX-qLlnJkq8Es8qoO4liqYE/edit?gid=1807403449#gid=1807403449",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1807403449,
+          "mode": "list",
+          "cachedResultName": "registro-facturas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MvldbSxb1WG28MA68MjIkX-qLlnJkq8Es8qoO4liqYE/edit#gid=1807403449"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id-factura": "={{ $('If').item.json.output.numero_factura }}",
+            "cliente": "={{ $('If').item.json.output.id_cliente }}",
+            "monto": "={{ $('If').item.json.output.moneda === \"ARS\" ? $('If').item.json.output.total : $('If').item.json.output.total*$json.venta }}",
+            "fecha": "={{ $('If').item.json.output.fecha_emision }}",
+            "detalles": "={{ $('If').item.json.output.categoria }}"
+          },
+          "matchingColumns": [
+            "id-factura"
+          ],
+          "schema": [
+            {
+              "id": "id-factura",
+              "displayName": "id-factura",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cliente",
+              "displayName": "cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "monto",
+              "displayName": "monto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detalles",
+              "displayName": "detalles",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1920,
+        -112
+      ],
+      "id": "d438155c-29bd-46bb-8fe4-a5eb0675fa80",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8Zb20mkZtmAnTDOw",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "22f27e05-186f-4199-8220-02b5bc67692d",
+              "leftValue": "={{ $json.output.moneda }}",
+              "rightValue": "ARS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1488,
+        -96
+      ],
+      "id": "717b0ad4-6de8-4048-81c4-81d49e16bae3",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "https://dolarapi.com/v1/dolares/oficial",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1648,
+        0
+      ],
+      "id": "67e00b91-4466-4fe8-b38c-6b63df908d45",
+      "name": "Cotizacion Dolar/ARS"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f9a10d40-4798-4149-8477-7e85a0598674",
+              "leftValue": "={{ $json.output.numero_factura }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "ea84bf4b-2f25-47e6-924b-66ebef86113c",
+              "leftValue": "={{ $json.output.cuit_emisor }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1264,
+        -16
+      ],
+      "id": "69b672ea-864b-4433-94b5-79ca84c228e2",
+      "name": "validar datos"
+    },
+    {
+      "parameters": {
+        "sendTo": "salkinsantiago@gmail.com",
+        "subject": "=Error en factura de cliente -  {{ $('Extract Invoice Data').item.json.output.emisor }}",
+        "message": "=Detalle de factura:\n{{ $('Extract Invoice Data').item.json.output.numero_factura }}\n{{ $('Extract Invoice Data').item.json.output.fecha_emision }}\n{{ $('Extract Invoice Data').item.json.output.emisor }}\n{{ $('Extract Invoice Data').item.json.output.cliente }}\n{{ $('Extract Invoice Data').item.json.output.total }}{{ $('Extract Invoice Data').item.json.output.moneda }}\n---\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        192
+      ],
+      "id": "24d1b3bb-9116-4be5-b586-b0564d068120",
+      "name": "Send a message",
+      "webhookId": "84f83a77-e4fb-41b7-8894-995cbbda8dce",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Ol9l5MWvArC04w2h",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1MvldbSxb1WG28MA68MjIkX-qLlnJkq8Es8qoO4liqYE/edit?gid=1807403449#gid=1807403449",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1175018185,
+          "mode": "list",
+          "cachedResultName": "Logs-n8n",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MvldbSxb1WG28MA68MjIkX-qLlnJkq8Es8qoO4liqYE/edit#gid=1175018185"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $now }}",
+            "estado": "error",
+            "id": "={{ $execution.id }}",
+            "mensaje": "={{ $json.data[0].error }}"
+          },
+          "matchingColumns": [
+            "id-factura"
+          ],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "mensaje",
+              "displayName": "mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1472,
+        368
+      ],
+      "id": "e44ce74d-4abf-443a-a9c4-f5acc2952dfd",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8Zb20mkZtmAnTDOw",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        368
+      ],
+      "id": "e8ddb712-2dad-4156-87b1-2ae3429878dc",
+      "name": "Aggregate"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search Images1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Extract Invoice Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract Invoice Data",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Images1": {
+      "main": [
+        [
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        [
+          {
+            "node": "Analyze Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract Invoice Data1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Image": {
+      "main": [
+        [
+          {
+            "node": "Extract Invoice Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Invoice Data": {
+      "main": [
+        [
+          {
+            "node": "validar datos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cotizacion Dolar/ARS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cotizacion Dolar/ARS": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "validar datos": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "36b630d6-c91a-4072-9f0c-1fecaf2c20c1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c1df1e2aaebc2843777da1e4366ecc9ef85ffef2dd6eaf9e2dce3978093be782"
+  },
+  "nodeGroups": [],
+  "id": "uUiUzRfgLjIwISXk",
+  "tags": []
+}
